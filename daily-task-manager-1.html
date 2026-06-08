@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>দিনলিপি — আমার কাজের ডায়েরি</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #faf8f3;
+    --cream: #f5f0e8;
+    --accent: #c0392b;
+    --gold: #d4a43a;
+    --sage: #2d6a4f;
+    --mist: #e8e0d4;
+    --shadow: rgba(26,26,46,0.12);
+    --done-bg: #edf7f0;
+    --fail-bg: #fdf0ef;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Hind Siliguri', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── PAPER TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,160,120,0.08) 27px, rgba(180,160,120,0.08) 28px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(180,160,120,0.04) 39px, rgba(180,160,120,0.04) 40px);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--ink);
+    padding: 22px 20px 18px;
+    position: sticky; top:0; z-index:200;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 3px 20px var(--shadow);
+  }
+
+  .header-left h1 {
+    font-size: 22px; font-weight: 700;
+    color: var(--gold); letter-spacing: 0.5px;
+  }
+
+  .header-left .subtitle {
+    font-size: 12px; color: rgba(255,255,255,0.5);
+    margin-top: 2px;
+  }
+
+  .date-chip {
+    background: rgba(212,164,58,0.15);
+    border: 1px solid rgba(212,164,58,0.3);
+    color: var(--gold); font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border-radius: 20px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    margin: 16px 16px 0;
+    background: white;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 2px 16px var(--shadow);
+    border: 1px solid var(--mist);
+    position: relative; z-index: 1;
+  }
+
+  .progress-top {
+    display: flex; justify-content: space-between;
+    font-size: 13px; font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+
+  .progress-track {
+    height: 10px; background: var(--cream);
+    border-radius: 99px; overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sage) 0%, var(--gold) 100%);
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 8px; margin-top: 14px;
+  }
+
+  .stat {
+    text-align: center;
+    background: var(--cream);
+    border-radius: 10px; padding: 8px 4px;
+  }
+
+  .stat .n {
+    font-size: 22px; font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat .l { font-size: 10px; color: #888; margin-top: 3px; }
+  .stat.total .n { color: var(--ink); }
+  .stat.done .n { color: var(--sage); }
+  .stat.fail .n { color: var(--accent); }
+  .stat.pend .n { color: var(--gold); }
+
+  /* ── STREAK ── */
+  .streak-banner {
+    margin: 12px 16px 0;
+    background: linear-gradient(135deg, #7b2d00, #c0392b);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 4px 18px rgba(192,57,43,0.3);
+    position: relative; z-index: 1;
+  }
+
+  .streak-banner .fire { font-size: 32px; }
+  .streak-banner .info h3 { font-size: 18px; font-weight: 700; color: #fff; }
+  .streak-banner .info p { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+  /* ── ADD BUTTON ── */
+  .fab {
+    position: fixed; bottom: 80px; right: 18px;
+    width: 58px; height: 58px;
+    background: var(--accent);
+    color: white; border: none; border-radius: 50%;
+    font-size: 28px; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(192,57,43,0.45);
+    transition: transform 0.2s, box-shadow 0.2s;
+    z-index: 150;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .fab:active { transform: scale(0.93); }
+
+  /* ── SECTION TITLE ── */
+  .section-label {
+    margin: 18px 16px 10px;
+    font-size: 13px; font-weight: 700;
+    color: #888; letter-spacing: 1.2px;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+    position: relative; z-index: 1;
+  }
+
+  .section-label::after {
+    content: ''; flex: 1;
+    height: 1px; background: var(--mist);
+  }
+
+  /* ── TASK LIST ── */
+  .task-list {
+    padding: 0 16px 160px;
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative; z-index: 1;
+  }
+
+  /* ── TASK CARD ── */
+  .task-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 14px 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 10px var(--shadow);
+    border-left: 4px solid var(--mist);
+    transition: all 0.3s ease;
+    animation: slideIn 0.35s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity:0; transform: translateY(10px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .task-card.high { border-left-color: var(--accent); }
+  .task-card.medium { border-left-color: var(--gold); }
+  .task-card.low { border-left-color: var(--sage); }
+  .task-card.done { background: var(--done-bg); border-left-color: var(--sage); }
+  .task-card.failed { background: var(--fail-bg); border-left-color: var(--accent); opacity: 0.8; }
+
+  /* Status Button */
+  .status-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 2.5px solid var(--mist);
+    background: var(--cream);
+    cursor: pointer; font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s;
+    user-select: none;
+  }
+
+  .status-btn:active { transform: scale(0.88); }
+  .status-btn.is-done { background: var(--done-bg); border-color: var(--sage); }
+  .status-btn.is-failed { background: var(--fail-bg); border-color: var(--accent); }
+
+  /* Task Info */
+  .task-body { flex: 1; min-width: 0; }
+
+  .task-name {
+    font-size: 15px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .task-card.done .task-name {
+    text-decoration: line-through; color: #aaa;
+  }
+
+  .task-chips {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px;
+  }
+
+  .chip {
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 20px;
+  }
+
+  .chip.time { background: rgba(26,26,46,0.07); color: var(--ink); }
+  .chip.time.urgent { background: rgba(192,57,43,0.1); color: var(--accent); animation: blink 1s infinite; }
+  .chip.ph { background: rgba(192,57,43,0.1); color: var(--accent); }
+  .chip.pm { background: rgba(212,164,58,0.15); color: #9a6c00; }
+  .chip.pl { background: rgba(45,106,79,0.1); color: var(--sage); }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  .del-btn {
+    background: none; border: none;
+    font-size: 17px; cursor: pointer;
+    opacity: 0.3; transition: opacity 0.2s;
+    padding: 4px; flex-shrink: 0;
+  }
+
+  .del-btn:active { opacity: 1; }
+
+  /* ── EMPTY ── */
+  .empty {
+    text-align: center; padding: 50px 20px;
+    color: #bbb;
+  }
+
+  .empty .e-icon { font-size: 55px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* ── MODAL ── */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10,10,20,0.55);
+    z-index: 500; align-items: flex-end; justify-content: center;
+  }
+
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 24px 24px 0 0;
+    padding: 28px 20px 34px;
+    width: 100%; max-width: 500px;
+    animation: rise 0.32s cubic-bezier(.4,0,.2,1);
+    max-height: 92vh; overflow-y: auto;
+  }
+
+  @keyframes rise {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-size: 19px; font-weight: 700;
+    color: var(--ink); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .field { margin-bottom: 14px; }
+
+  .field label {
+    display: block; font-size: 12px; font-weight: 700;
+    color: #888; letter-spacing: 0.8px;
+    text-transform: uppercase; margin-bottom: 7px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%; padding: 11px 14px;
+    border: 2px solid var(--mist);
+    border-radius: 10px; font-size: 15px;
+    font-family: inherit; outline: none;
+    background: var(--cream);
+    transition: border 0.2s;
+  }
+
+  .field input:focus,
+  .field select:focus { border-color: var(--ink); background: white; }
+
+  .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .pri-row { display: flex; gap: 8px; }
+
+  .pri-btn {
+    flex: 1; padding: 10px 6px;
+    border: 2px solid var(--mist);
+    border-radius: 10px; background: var(--cream);
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s; text-align: center;
+  }
+
+  .pri-btn.sel { background: var(--ink); color: white; border-color: var(--ink); }
+
+  .modal-btns { display: flex; gap: 10px; margin-top: 22px; }
+
+  .btn-cancel {
+    flex: 1; padding: 13px;
+    border: 2px solid var(--mist); border-radius: 12px;
+    background: white; font-family: inherit; font-size: 15px;
+    cursor: pointer;
+  }
+
+  .btn-save {
+    flex: 2; padding: 13px;
+    border: none; border-radius: 12px;
+    background: var(--ink); color: white;
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.3px;
+  }
+
+  /* ── ALARM TOAST ── */
+  .alarm-toast {
+    position: fixed; top: 70px; left: 50%;
+    transform: translateX(-50%) translateY(-200px);
+    background: var(--accent); color: white;
+    border-radius: 16px; padding: 16px 22px;
+    z-index: 9999; text-align: center;
+    box-shadow: 0 8px 30px rgba(192,57,43,0.45);
+    transition: transform 0.4s cubic-bezier(.4,0,.2,1), visibility 0.4s;
+    min-width: 270px; max-width: 90%;
+    visibility: hidden;
+  }
+
+  .alarm-toast.show { transform: translateX(-50%) translateY(0); visibility: visible; }
+
+  .alarm-toast .at { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .alarm-toast .am { font-size: 12px; opacity: 0.85; margin-bottom: 10px; }
+
+  .alarm-dismiss {
+    background: rgba(255,255,255,0.25);
+    border: none; color: white;
+    padding: 6px 18px; border-radius: 20px;
+    font-family: inherit; font-size: 13px; cursor: pointer;
+  }
+
+  /* ── REPORT PAGE ── */
+  .report-page { display: none; }
+  .report-page.active { display: block; }
+  .home-page { display: block; }
+  .home-page.hidden { display: none; }
+
+  .r-card {
+    background: white; margin: 16px 16px 0;
+    border-radius: 16px; padding: 20px;
+    box-shadow: 0 2px 16px var(--shadow);
+    border: 1px solid var(--mist);
+  }
+
+  .r-card h3 {
+    font-size: 14px; font-weight: 700;
+    color: #888; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+
+  .week-bars {
+    display: flex; justify-content: space-between;
+    align-items: flex-end; height: 90px; gap: 4px;
+  }
+
+  .w-bar-wrap { flex:1; text-align:center; }
+
+  .w-bar {
+    height: 70px; background: var(--cream);
+    border-radius: 6px; margin: 0 1px;
+    position: relative; overflow: hidden;
+  }
+
+  .w-bar-fill {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(180deg, var(--gold), var(--sage));
+    border-radius: 6px;
+    transition: height 0.6s ease;
+  }
+
+  .w-label { font-size: 10px; color: #aaa; margin-top: 5px; }
+
+  .overall-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .o-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--cream);
+  }
+
+  .o-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .o-row span { font-size: 14px; color: #555; }
+  .o-row strong { font-size: 16px; }
+
+  /* ── QUOTE BOX ── */
+  .quote-box {
+    margin: 14px 16px 0;
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d1b4e 100%);
+    border-radius: 18px;
+    padding: 20px 20px 16px;
+    box-shadow: 0 4px 24px rgba(26,26,46,0.25);
+    position: relative; z-index: 1;
+    overflow: hidden;
+  }
+
+  .quote-box::before {
+    content: '\201C';
+    position: absolute; top: -10px; left: 12px;
+    font-size: 100px; color: rgba(212,164,58,0.12);
+    font-family: Georgia, serif; line-height: 1;
+    pointer-events: none;
+  }
+
+  .quote-top {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 14px;
+  }
+
+  .quote-label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--gold); opacity: 0.85;
+  }
+
+  .quote-actions { display: flex; gap: 6px; }
+
+  .q-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(212,164,58,0.3);
+    background: rgba(212,164,58,0.1);
+    color: var(--gold); font-size: 16px;
+    cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    transition: all 0.18s; line-height: 1;
+  }
+
+  .q-btn:active { transform: scale(0.88); background: rgba(212,164,58,0.25); }
+
+  .quote-text {
+    font-size: 16px; font-weight: 500; line-height: 1.65;
+    color: rgba(255,255,255,0.92);
+    min-height: 60px;
+    transition: opacity 0.4s ease;
+  }
+
+  .quote-text.fade { opacity: 0; }
+
+  .quote-author {
+    font-size: 12px; color: var(--gold);
+    margin-top: 12px; font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: opacity 0.4s ease;
+  }
+
+  .quote-author.fade { opacity: 0; }
+
+  .quote-dots {
+    display: flex; gap: 5px;
+    margin-top: 12px; justify-content: center;
+  }
+
+  .qdot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: all 0.3s;
+  }
+
+  .qdot.active { background: var(--gold); width: 18px; border-radius: 3px; }
+
+  /* ── QUOTE EDITOR ── */
+  .q-editor {
+    position: fixed; inset: 0;
+    background: rgba(10,10,20,0.6);
+    z-index: 600; display: flex;
+    align-items: flex-end; justify-content: center;
+  }
+
+  .q-editor-inner {
+    background: white; border-radius: 24px 24px 0 0;
+    padding: 28px 20px 34px;
+    width: 100%; max-width: 500px;
+    animation: rise 0.3s ease;
+  }
+
+  body.dark .q-editor-inner { background: #1a1a2e; }
+
+  .q-editor-inner textarea {
+    width: 100%; padding: 11px 14px;
+    border: 2px solid var(--mist); border-radius: 10px;
+    font-size: 15px; font-family: inherit;
+    outline: none; background: var(--cream);
+    resize: vertical; min-height: 80px;
+    transition: border 0.2s;
+  }
+
+  .q-editor-inner textarea:focus { border-color: var(--ink); background: white; }
+  body.dark .q-editor-inner textarea { background: #0f0f1a; color: #e8e8f0; }
+
+  /* ── DARK MODE ── */
+  body.dark {
+    --paper: #0f0f1a;
+    --cream: #1a1a2e;
+    --mist: #2a2a40;
+    --ink: #e8e8f0;
+    --shadow: rgba(0,0,0,0.4);
+  }
+
+  body.dark .modal { background: #1a1a2e; }
+  body.dark .field input,
+  body.dark .field select { background: #0f0f1a; color: #e8e8f0; }
+  body.dark .btn-cancel { background: #0f0f1a; color: #e8e8f0; }
+  body.dark .r-card,
+  body.dark .progress-wrap,
+  body.dark .task-card { background: #1a1a2e; }
+  body.dark .task-card.done { background: #0d1f16; }
+  body.dark .task-card.failed { background: #1f0d0d; }
+
+  /* ── NAV ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white; padding: 8px 0 10px;
+    display: flex; justify-content: space-around;
+    box-shadow: 0 -2px 16px var(--shadow);
+    z-index: 200;
+  }
+
+  body.dark .bottom-nav { background: #1a1a2e; }
+
+  .nav-item {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 2px;
+    font-size: 11px; color: #aaa; cursor: pointer;
+    padding: 5px 20px; border-radius: 10px;
+    transition: color 0.2s;
+  }
+
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 22px; }
+
+  .dark-btn {
+    background: rgba(255,255,255,0.12);
+    border: none; color: rgba(255,255,255,0.7);
+    width: 34px; height: 34px; border-radius: 50%;
+    font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ALARM TOAST -->
+<div class="alarm-toast" id="alarmToast">
+  <div class="at" id="toastTitle">⏰ সময় শেষ!</div>
+  <div class="am" id="toastMsg">কাজটি এখনো বাকি!</div>
+  <button class="alarm-dismiss" onclick="dismissAlarm()">ঠিক আছে</button>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>📖 নাদিয়া</h1>
+    <div class="subtitle">আমার কাজের ডায়েরি</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="date-chip" id="datechip"></div>
+    <button class="dark-btn" onclick="toggleDark()" id="darkBtn">🌙</button>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="home-page" id="homePage">
+
+  <!-- STREAK -->
+  <div class="streak-banner" id="streakBanner" style="display:none">
+    <div class="fire">🔥</div>
+    <div class="info">
+      <h3><span id="streakNum">0</span> দিনের ধারা!</h3>
+      <p>একটানা সব কাজ শেষ করছেন — অসাধারণ!</p>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span>আজকের অগ্রগতি</span>
+      <span id="pctText">০%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat total"><div class="n" id="sTotal">0</div><div class="l">মোট</div></div>
+      <div class="stat done"><div class="n" id="sDone">0</div><div class="l">হয়েছে ✅</div></div>
+      <div class="stat fail"><div class="n" id="sFail">0</div><div class="l">মিস ❌</div></div>
+      <div class="stat pend"><div class="n" id="sPend">0</div><div class="l">বাকি ⏳</div></div>
+    </div>
+  </div>
+
+  <!-- QUOTE BOX -->
+  <div class="quote-box" id="quoteBox">
+    <div class="quote-top">
+      <span class="quote-label">💡 অনুপ্রেরণা</span>
+      <div class="quote-actions">
+        <button class="q-btn" onclick="prevQuote()">‹</button>
+        <button class="q-btn" onclick="nextQuote()">›</button>
+        <button class="q-btn" onclick="openQuoteEditor()">✏️</button>
+      </div>
+    </div>
+    <div class="quote-text" id="quoteText"></div>
+    <div class="quote-author" id="quoteAuthor"></div>
+    <div class="quote-dots" id="quoteDots"></div>
+  </div>
+
+  <!-- QUOTE EDITOR -->
+  <div class="q-editor" id="qEditor" style="display:none">
+    <div class="q-editor-inner">
+      <div class="modal-title" style="font-size:16px">✏️ নিজের উক্তি যোগ করুন</div>
+      <div class="field">
+        <label>উক্তি / অনুপ্রেরণামূলক কথা</label>
+        <textarea id="qText" rows="3" placeholder="আপনার পছন্দের কথাটি লিখুন..."></textarea>
+      </div>
+      <div class="field">
+        <label>লেখক (ঐচ্ছিক)</label>
+        <input type="text" id="qAuthor" placeholder="যেমন: রবীন্দ্রনাথ ঠাকুর">
+      </div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeQuoteEditor()">বাতিল</button>
+        <button class="btn-save" onclick="addCustomQuote()">যোগ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="section-label">আজকের কাজসমূহ</div>
+  <div class="task-list" id="taskList">
+    <div class="empty" id="emptyState">
+      <div class="e-icon">📝</div>
+      <p>কোনো কাজ নেই।<br>নিচের + বোতামে চাপ দিন!</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- REPORT PAGE -->
+<div class="report-page" id="reportPage">
+  <div style="padding-bottom:120px">
+    <div class="r-card" style="margin-top:16px">
+      <h3>এই সপ্তাহ</h3>
+      <div class="week-bars" id="weekBars"></div>
+    </div>
+    <div class="r-card" style="margin-top:14px">
+      <h3>সব মিলিয়ে</h3>
+      <div class="overall-list" id="overallList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openModal()">＋</button>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="navHome" onclick="gotoPage('home',this)">
+    <span class="nav-icon">🏠</span><span>হোম</span>
+  </div>
+  <div class="nav-item" id="navReport" onclick="gotoPage('report',this)">
+    <span class="nav-icon">📊</span><span>রিপোর্ট</span>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-title">✏️ নতুন কাজ যোগ করুন</div>
+
+    <div class="field">
+      <label>কাজের নাম</label>
+      <input type="text" id="fTitle" placeholder="যেমন: ব্যায়াম করা, পড়াশোনা...">
+    </div>
+
+    <div class="field">
+      <label>সময়সীমা</label>
+      <div class="time-grid">
+        <div>
+          <div style="font-size:11px;color:#aaa;margin-bottom:4px">শুরু</div>
+          <input type="time" id="fStart">
+        </div>
+        <div>
+          <div style="font-size:11px;color:#aaa;margin-bottom:4px">শেষ</div>
+          <input type="time" id="fEnd">
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>গুরুত্বের মাত্রা</label>
+      <div class="pri-row">
+        <button class="pri-btn" id="ph" onclick="setPri('high',this)">🔴 জরুরি</button>
+        <button class="pri-btn sel" id="pm" onclick="setPri('medium',this)">🟡 মাঝারি</button>
+        <button class="pri-btn" id="pl" onclick="setPri('low',this)">🟢 সাধারণ</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>অ্যালার্ম কখন বাজবে?</label>
+      <select id="fReminder">
+        <option value="0">সময় শেষ হলে</option>
+        <option value="5">৫ মিনিট আগে</option>
+        <option value="10">১০ মিনিট আগে</option>
+        <option value="15" selected>১৫ মিনিট আগে</option>
+        <option value="30">৩০ মিনিট আগে</option>
+      </select>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">বাতিল</button>
+      <button class="btn-save" onclick="saveTask()">সংরক্ষণ করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───
+let tasks = JSON.parse(localStorage.getItem('dinlipi_tasks') || '[]');
+let streak = parseInt(localStorage.getItem('dinlipi_streak') || '0');
+let selPri = 'medium';
+let timers = {};
+let alarmQ = [];
+let toastTimer = null;
+
+// ─── INIT ───
+(function init() {
+  showDate();
+  restoreDark();
+  checkMissed();
+  renderAll();
+  scheduleAll();
+  renderQuote(qIndex);
+  resetAutoSlide();
+  setInterval(() => { checkMissed(); renderAll(); }, 30000);
+})();
+
+// ─── DATE ───
+function showDate() {
+  const days = ['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি'];
+  const months = ['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগ','সেপ্ট','অক্টো','নভে','ডিসে'];
+  const n = new Date();
+  document.getElementById('datechip').textContent =
+    `${days[n.getDay()]}, ${n.getDate()} ${months[n.getMonth()]}`;
+}
+
+// ─── RENDER ALL ───
+function renderAll() {
+  renderTasks();
+  renderProgress();
+  renderStreak();
+}
+
+// ─── TODAY'S TASKS ───
+function today() {
+  const d = new Date().toDateString();
+  return tasks.filter(t => t.date === d);
+}
+
+// ─── RENDER TASKS ───
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  const empty = document.getElementById('emptyState');
+  const todays = today();
+
+  // Remove existing cards
+  list.querySelectorAll('.task-card').forEach(c => c.remove());
+
+  if (todays.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  // Sort: pending → done → failed
+  const ord = { pending:0, done:1, failed:2 };
+  [...todays].sort((a,b) => ord[a.status]-ord[b.status]).forEach(t => {
+    list.appendChild(makeCard(t));
+  });
+}
+
+function makeCard(t) {
+  const div = document.createElement('div');
+  const priClass = { high:'high', medium:'medium', low:'low' }[t.priority];
+  const stClass = t.status === 'done' ? 'done' : t.status === 'failed' ? 'failed' : '';
+  div.className = `task-card ${priClass} ${stClass}`;
+
+  const icon = t.status === 'done' ? '✅' : t.status === 'failed' ? '❌' : '⭕';
+  const sClass = t.status === 'done' ? 'is-done' : t.status === 'failed' ? 'is-failed' : '';
+  const timeStr = t.start && t.end ? `${t.start}–${t.end}` : t.start || t.end || '';
+  const urgent = t.status === 'pending' && isUrgent(t);
+  const priLabel = { high:'🔴 জরুরি', medium:'🟡 মাঝারি', low:'🟢 সাধারণ' }[t.priority];
+  const priChipC = { high:'ph', medium:'pm', low:'pl' }[t.priority];
+
+  div.innerHTML = `
+    <button class="status-btn ${sClass}" onclick="cycleStatus(${t.id})">${icon}</button>
+    <div class="task-body">
+      <div class="task-name">${t.title}</div>
+      <div class="task-chips">
+        ${timeStr ? `<span class="chip time${urgent?' urgent':''}" >⏰ ${timeStr}</span>` : ''}
+        <span class="chip ${priChipC}">${priLabel}</span>
+      </div>
+    </div>
+    <button class="del-btn" onclick="deleteTask(${t.id})">🗑️</button>
+  `;
+  return div;
+}
+
+function isUrgent(t) {
+  if (!t.end) return false;
+  const now = new Date();
+  const [h,m] = t.end.split(':');
+  const e = new Date(); e.setHours(+h,+m,0,0);
+  const diff = (e-now)/60000;
+  return diff >= 0 && diff <= 30;
+}
+
+// ─── PROGRESS ───
+function renderProgress() {
+  const ts = today();
+  const total = ts.length;
+  const done = ts.filter(x=>x.status==='done').length;
+  const fail = ts.filter(x=>x.status==='failed').length;
+  const pend = ts.filter(x=>x.status==='pending').length;
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('pctText').textContent = pct+'%';
+  document.getElementById('sTotal').textContent = total;
+  document.getElementById('sDone').textContent = done;
+  document.getElementById('sFail').textContent = fail;
+  document.getElementById('sPend').textContent = pend;
+}
+
+// ─── STREAK ───
+function renderStreak() {
+  const el = document.getElementById('streakBanner');
+  document.getElementById('streakNum').textContent = streak;
+  el.style.display = streak > 0 ? 'flex' : 'none';
+}
+
+function checkStreak() {
+  const ts = today();
+  if (ts.length > 0 && ts.every(t=>t.status==='done')) {
+    const last = localStorage.getItem('dinlipi_streak_date');
+    const td = new Date().toDateString();
+    if (last !== td) {
+      streak++;
+      localStorage.setItem('dinlipi_streak', streak);
+      localStorage.setItem('dinlipi_streak_date', td);
+      renderStreak();
+    }
+  }
+}
+
+// ─── CYCLE STATUS ───
+function cycleStatus(id) {
+  const t = tasks.find(x=>x.id===id);
+  if (!t) return;
+  if (t.status==='pending') {
+    t.status='done';
+    cancelTimer(id);
+    checkStreak();
+  } else if (t.status==='done') {
+    t.status='failed';
+  } else {
+    t.status='pending';
+    scheduleOne(t);
+  }
+  save();
+  renderAll();
+}
+
+// ─── DELETE ───
+function deleteTask(id) {
+  cancelTimer(id);
+  tasks = tasks.filter(x=>x.id!==id);
+  save();
+  renderAll();
+}
+
+// ─── MODAL ───
+function openModal() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const hh2 = String((now.getHours()+1)%24).padStart(2,'0');
+  document.getElementById('fStart').value = `${hh}:${mm}`;
+  document.getElementById('fEnd').value = `${hh2}:${mm}`;
+  document.getElementById('fTitle').value = '';
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('fTitle').focus(), 350);
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+}
+
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) closeModal();
+});
+
+function setPri(p, btn) {
+  selPri = p;
+  ['ph','pm','pl'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('sel');
+  });
+  btn.classList.add('sel');
+}
+
+// ─── SAVE TASK ───
+function saveTask() {
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) {
+    const el = document.getElementById('fTitle');
+    el.style.borderColor = 'var(--accent)';
+    setTimeout(()=>el.style.borderColor='', 1400);
+    return;
+  }
+  const task = {
+    id: Date.now(),
+    title,
+    start: document.getElementById('fStart').value,
+    end: document.getElementById('fEnd').value,
+    priority: selPri,
+    reminder: parseInt(document.getElementById('fReminder').value),
+    status: 'pending',
+    date: new Date().toDateString()
+  };
+  tasks.push(task);
+  save();
+  scheduleOne(task);
+  renderAll();
+  closeModal();
+}
+
+// ─── ALARM ───
+function scheduleOne(t) {
+  if (!t.end || t.status !== 'pending') return;
+  const now = new Date();
+  const [h,m] = t.end.split(':');
+  const end = new Date(); end.setHours(+h,+m,0,0);
+  const diff = end - now;
+
+  if (diff > 0) {
+    timers[t.id] = setTimeout(()=>{
+      const curr = tasks.find(x=>x.id===t.id);
+      if (curr && curr.status==='pending') {
+        curr.status = 'failed';
+        save(); renderAll();
+        showAlarm(`🚨 "${t.title}" — সময় পেরিয়ে গেছে!`, 'কাজটি সম্পন্ন হয়নি');
+      }
+    }, diff);
+  } else if (diff < 0 && t.status==='pending') {
+    t.status = 'failed'; // already missed
+  }
+
+  if (t.reminder > 0) {
+    const rdiff = diff - t.reminder*60000;
+    if (rdiff > 0) {
+      timers[`r_${t.id}`] = setTimeout(()=>{
+        const curr = tasks.find(x=>x.id===t.id);
+        if (curr && curr.status==='pending')
+          showAlarm(`⚠️ ${t.reminder} মিনিট বাকি!`, `"${t.title}" এখনো শেষ হয়নি`);
+      }, rdiff);
+    }
+  }
+}
+
+function scheduleAll() {
+  const d = new Date().toDateString();
+  tasks.filter(t=>t.date===d && t.status==='pending').forEach(scheduleOne);
+}
+
+function cancelTimer(id) {
+  clearTimeout(timers[id]);
+  clearTimeout(timers[`r_${id}`]);
+  delete timers[id];
+  delete timers[`r_${id}`];
+}
+
+function showAlarm(title, msg) {
+  playBeep();
+  if (navigator.vibrate) navigator.vibrate([300,100,300,100,300]);
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  const toast = document.getElementById('alarmToast');
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(dismissAlarm, 9000);
+}
+
+function dismissAlarm() {
+  document.getElementById('alarmToast').classList.remove('show');
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.28, 0.56].forEach(t=>{
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type='sine'; o.frequency.value=920;
+      g.gain.setValueAtTime(0.45, ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+t+0.22);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+0.22);
+    });
+  } catch(e){}
+}
+
+// ─── CHECK MISSED ───
+function checkMissed() {
+  const now = new Date();
+  const d = now.toDateString();
+  let changed = false;
+  tasks.forEach(t=>{
+    if (t.date===d && t.status==='pending' && t.end) {
+      const [h,m] = t.end.split(':');
+      const e = new Date(); e.setHours(+h,+m,0,0);
+      if (e < now) { t.status='failed'; changed=true; }
+    }
+  });
+  if (changed) save();
+}
+
+// ─── REPORT ───
+function renderReport() {
+  const days = ['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+  const bars = document.getElementById('weekBars');
+  bars.innerHTML='';
+  for (let i=6; i>=0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.toDateString();
+    const ts = tasks.filter(t=>t.date===ds);
+    const done = ts.filter(t=>t.status==='done').length;
+    const pct = ts.length ? Math.round(done/ts.length*100) : 0;
+    bars.innerHTML += `
+      <div class="w-bar-wrap">
+        <div class="w-bar"><div class="w-bar-fill" style="height:${pct}%"></div></div>
+        <div class="w-label">${days[d.getDay()]}</div>
+      </div>`;
+  }
+
+  const total = tasks.length;
+  const done = tasks.filter(t=>t.status==='done').length;
+  const fail = tasks.filter(t=>t.status==='failed').length;
+  const rate = total ? Math.round(done/total*100) : 0;
+
+  document.getElementById('overallList').innerHTML = `
+    <div class="o-row"><span>মোট কাজ</span><strong style="color:var(--ink)">${total} টি</strong></div>
+    <div class="o-row"><span>সফলভাবে শেষ</span><strong style="color:var(--sage)">${done} টি ✅</strong></div>
+    <div class="o-row"><span>মিস হয়েছে</span><strong style="color:var(--accent)">${fail} টি ❌</strong></div>
+    <div class="o-row"><span>সাফল্যের হার</span><strong style="color:var(--gold);font-size:18px">${rate}% 🏆</strong></div>
+    <div class="o-row"><span>ধারাবাহিক সাফল্য</span><strong style="color:#c0392b">🔥 ${streak} দিন</strong></div>
+  `;
+}
+
+// ─── PAGE NAV ───
+function gotoPage(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  if (page==='home') {
+    document.getElementById('homePage').classList.remove('hidden');
+    document.getElementById('reportPage').classList.remove('active');
+    document.querySelector('.fab').style.display='flex';
+  } else {
+    document.getElementById('homePage').classList.add('hidden');
+    document.getElementById('reportPage').classList.add('active');
+    document.querySelector('.fab').style.display='none';
+    renderReport();
+  }
+}
+
+// ─── DARK MODE ───
+function toggleDark() {
+  const d = document.body.classList.toggle('dark');
+  document.getElementById('darkBtn').textContent = d?'☀️':'🌙';
+  localStorage.setItem('dinlipi_dark', d);
+}
+
+function restoreDark() {
+  if (localStorage.getItem('dinlipi_dark')==='true') {
+    document.body.classList.add('dark');
+    document.getElementById('darkBtn').textContent='☀️';
+  }
+}
+
+// ─── QUOTES ───
+const builtinQuotes = [
+  { text: "সফলতা হলো প্রতিদিন একটু একটু করে এগিয়ে যাওয়া।", author: "মার্টিন লুথার কিং" },
+  { text: "যে স্বপ্ন দেখতে পারে, সে তা পূরণও করতে পারে।", author: "ওয়াল্ট ডিজনি" },
+  { text: "কঠোর পরিশ্রমের কোনো বিকল্প নেই।", author: "টমাস এডিসন" },
+  { text: "আজকের কাজ আজই করো, কালের জন্য ফেলে রেখো না।", author: "বেঞ্জামিন ফ্র্যাংকলিন" },
+  { text: "জীবনে সবচেয়ে বড় ব্যর্থতা হলো চেষ্টা না করা।", author: "জর্জ এলিয়ট" },
+  { text: "নিজেকে বিশ্বাস করো — এটাই সাফল্যের প্রথম পদক্ষেপ।", author: "রালফ ওয়ালদো এমারসন" },
+  { text: "ছোট ছোট পদক্ষেপই একদিন বড় গন্তব্যে পৌঁছে দেয়।", author: "লাওজি" },
+  { text: "স্বপ্ন বড় দেখো, কিন্তু শুরুটা এখনই করো।", author: "অজানা" },
+  { text: "যে ব্যক্তি সময়কে মূল্য দেয়, সময়ও তাকে মূল্য দেয়।", author: "অজানা" },
+  { text: "প্রতিটি দিন একটি নতুন সুযোগ — এটি নষ্ট করো না।", author: "অজানা" },
+  { text: "শৃঙ্খলাই স্বাধীনতার সেতু।", author: "জিম রোহন" },
+  { text: "তোমার অভ্যাসই তোমার ভবিষ্যৎ তৈরি করে।", author: "অজানা" },
+  { text: "হাজার মাইলের যাত্রাও শুরু হয় একটি পদক্ষেপ থেকে।", author: "লাওজি" },
+  { text: "কাল থেকে নয়, আজ থেকেই শুরু করো।", author: "অজানা" },
+  { text: "পরিশ্রম কখনো বৃথা যায় না — ফল হয়তো দেরিতে আসে।", author: "অজানা" },
+];
+
+let allQuotes = [...builtinQuotes, ...JSON.parse(localStorage.getItem('dinlipi_quotes') || '[]')];
+let qIndex = parseInt(localStorage.getItem('dinlipi_qindex') || '0');
+let qAutoTimer = null;
+
+function renderQuote(idx, animate=false) {
+  const q = allQuotes[idx % allQuotes.length];
+  const txt = document.getElementById('quoteText');
+  const auth = document.getElementById('quoteAuthor');
+  const dots = document.getElementById('quoteDots');
+
+  if (animate) {
+    txt.classList.add('fade'); auth.classList.add('fade');
+    setTimeout(() => {
+      txt.textContent = q.text;
+      auth.textContent = '— ' + (q.author || 'অজানা');
+      txt.classList.remove('fade'); auth.classList.remove('fade');
+    }, 380);
+  } else {
+    txt.textContent = q.text;
+    auth.textContent = '— ' + (q.author || 'অজানা');
+  }
+
+  // Dots (show max 8)
+  const total = Math.min(allQuotes.length, 8);
+  const cur = idx % total;
+  dots.innerHTML = '';
+  for (let i=0; i<total; i++) {
+    const d = document.createElement('div');
+    d.className = 'qdot' + (i===cur ? ' active' : '');
+    dots.appendChild(d);
+  }
+}
+
+function nextQuote() {
+  qIndex = (qIndex + 1) % allQuotes.length;
+  localStorage.setItem('dinlipi_qindex', qIndex);
+  renderQuote(qIndex, true);
+  resetAutoSlide();
+}
+
+function prevQuote() {
+  qIndex = (qIndex - 1 + allQuotes.length) % allQuotes.length;
+  localStorage.setItem('dinlipi_qindex', qIndex);
+  renderQuote(qIndex, true);
+  resetAutoSlide();
+}
+
+function resetAutoSlide() {
+  clearInterval(qAutoTimer);
+  qAutoTimer = setInterval(nextQuote, 8000);
+}
+
+function openQuoteEditor() {
+  document.getElementById('qText').value = '';
+  document.getElementById('qAuthor').value = '';
+  document.getElementById('qEditor').style.display = 'flex';
+  setTimeout(() => document.getElementById('qText').focus(), 300);
+}
+
+function closeQuoteEditor() {
+  document.getElementById('qEditor').style.display = 'none';
+}
+
+function addCustomQuote() {
+  const text = document.getElementById('qText').value.trim();
+  if (!text) {
+    document.getElementById('qText').style.borderColor = 'var(--accent)';
+    setTimeout(() => document.getElementById('qText').style.borderColor = '', 1400);
+    return;
+  }
+  const author = document.getElementById('qAuthor').value.trim() || 'আপনার নিজের কথা';
+  const custom = JSON.parse(localStorage.getItem('dinlipi_quotes') || '[]');
+  custom.push({ text, author });
+  localStorage.setItem('dinlipi_quotes', JSON.stringify(custom));
+  allQuotes = [...builtinQuotes, ...custom];
+  qIndex = allQuotes.length - 1;
+  localStorage.setItem('dinlipi_qindex', qIndex);
+  renderQuote(qIndex, true);
+  closeQuoteEditor();
+}
+
+// ─── SAVE ───
+function save() { localStorage.setItem('dinlipi_tasks', JSON.stringify(tasks)); }
+</script>
+</body>
+</html>
